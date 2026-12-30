@@ -6,8 +6,7 @@ from typing import Coroutine, Set
 class AbstractLongTaskCreator:
     # Этот класс реализован в тестах, вам не нужно его трогать.
     @abc.abstractmethod
-    def create_long_task(self) -> Coroutine:
-        ...
+    def create_long_task(self) -> Coroutine: ...
 
 
 class BackgroundCoroutinesWatcher:
@@ -18,6 +17,9 @@ class BackgroundCoroutinesWatcher:
         # Здесь необходимо реализовать логику планирования корутины.
         #
         # YOUR CODE GOES HERE
+        task = asyncio.create_task(coro)
+        self._running_tasks.add(task)
+        task.add_done_callback(self._remove_from_running_task)
 
     def _remove_from_running_task(self, task: asyncio.Task) -> None:
         self._running_tasks.remove(task)
@@ -26,6 +28,13 @@ class BackgroundCoroutinesWatcher:
         # Здесь необходимо реализовать отмену корутин, которые ещё не успели завершиться.
         #
         # YOUR CODE GOES HERE
+        if not self._running_tasks:
+            return
+        for t in self._running_tasks:
+            t.cancel()
+
+        # дожидаемся завершения всех задач
+        await asyncio.gather(*self._running_tasks, return_exceptions=True)
 
 
 class FastHandlerWithLongBackgroundTask:
