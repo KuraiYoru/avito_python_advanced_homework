@@ -21,4 +21,7 @@ async def coroutines_execution_order(coros: list[Awaitable[Ticket]]) -> str:
     # Результат: 'мамамылараму'
     #
     # YOUR CODE GOES HERE
-
+    coroutine_results = await asyncio.gather(*coros)
+    sorted_coroutine_results = sorted(coroutine_results, key=lambda x: x.number)
+    merged_keys = "".join([ticket.key for ticket in sorted_coroutine_results])
+    return merged_keys
